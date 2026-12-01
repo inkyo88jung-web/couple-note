@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>우리 노트 · 커플 공유 노트</title>
+  <meta name="description" content="부부·커플이 함께 쓰는 장보기 · 할 일 · 달력 · 메모. 설치 없이 폰 브라우저에서 바로." />
+  <meta name="theme-color" content="#FAF4EE" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="우리 노트" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 21s-7.2-4.5-9.2-8.3C1.3 9.4 3 6 6.3 6c1.9 0 3.3 1 4.2 2.2C11.4 7 12.8 6 14.7 6c3.3 0 5 3.4 3.5 6.7C16.2 16.5 12 21 12 21z"/></svg>
+          </span>
+          <div class="brand-text">
+            <h1 class="brand-title">우리 노트</h1>
+            <p class="brand-sub" id="header-sub">함께 쓰는 장보기 · 할 일 · 달력</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="sync-pill" id="sync-pill" type="button" aria-label="연결 상태">
+            <span class="sync-dot" id="sync-dot"></span>
+            <span id="sync-label">오프라인</span>
+          </button>
+          <button class="icon-btn" id="btn-settings" type="button" aria-label="설정">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1A2 2 0 1 1 4.1 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9L4.1 7A2 2 0 1 1 7 4.1l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1A2 2 0 1 1 19.9 7l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="view" class="view" aria-live="polite"></main>
+
+    <nav class="tabbar" id="tabbar" aria-label="주요 메뉴">
+      <button class="tab" data-route="shopping" type="button">
+        <span class="tab-icon">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2.6 3.6h2.2l2.5 10.9a1.8 1.8 0 0 0 1.8 1.4h8.3a1.8 1.8 0 0 0 1.8-1.4l1.6-7.1H5.6"/>
+            <circle cx="9.4" cy="19.6" r="1.3"/><circle cx="17.4" cy="19.6" r="1.3"/>
+          </svg>
+        </span>
+        <span class="tab-label">장보기</span>
+        <span class="tab-badge" data-badge="shopping" hidden></span>
+      </button>
+      <button class="tab" data-route="todos" type="button">
+        <span class="tab-icon">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 6.5l1.8 1.8L9 5"/><path d="M4 12.5l1.8 1.8L9 11"/><path d="M4 18.5l1.8 1.8L9 17"/>
+            <path d="M12 7h8M12 13h8M12 19h8"/>
+          </svg>
+        </span>
+        <span class="tab-label">할 일</span>
+        <span class="tab-badge" data-badge="todos" hidden></span>
+      </button>
+      <button class="tab" data-route="calendar" type="button">
+        <span class="tab-icon">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3.2" y="5" width="17.6" height="15.6" rx="3"/>
+            <path d="M8 3v4M16 3v4M3.2 10h17.6"/>
+            <circle cx="8.4" cy="14.3" r="1"/><circle cx="12" cy="14.3" r="1"/><circle cx="15.6" cy="14.3" r="1"/>
+            <circle cx="8.4" cy="17.6" r="1"/><circle cx="12" cy="17.6" r="1"/>
+          </svg>
+        </span>
+        <span class="tab-label">달력</span>
+        <span class="tab-badge" data-badge="calendar" hidden></span>
+      </button>
+      <button class="tab" data-route="notes" type="button">
+        <span class="tab-icon">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 3.4h8.4L19 8v12.2a.4.4 0 0 1-.4.4H5.4a.4.4 0 0 1-.4-.4V3.8a.4.4 0 0 1 .4-.4z"/>
+            <path d="M14 3.6V8h4.4"/><path d="M8.2 12.4h7M8.2 15.8h5"/>
+          </svg>
+        </span>
+        <span class="tab-label">메모</span>
+        <span class="tab-badge" data-badge="notes" hidden></span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="sheet-root"></div>
+  <div id="toast-root" class="toast-root" aria-live="polite"></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
