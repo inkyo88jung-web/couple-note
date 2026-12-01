@@ -1,5 +1,5 @@
 /* 우리 노트 Service Worker — 앱 화면을 캐시해서 오프라인/홈 화면 앱으로 동작 */
-const VERSION = 'v1.0.0';
+const VERSION = 'v1.1.0';
 const CACHE = `couple-note-${VERSION}`;
 
 const APP_SHELL = [
@@ -46,31 +46,30 @@ self.addEventListener('fetch', (event) => {
   // Supabase / CDN 등 외부 요청은 캐시하지 않고 네트워크로
   if (url.origin !== self.location.origin) return;
 
-  // 페이지 이동은 네트워크 우선(새 버전 반영), 실패 시 캐시
+  // 페이지 이동·정적 자원 모두 네트워크 우선(새 버전 반영), 실패 시 캐시(오프라인)
   if (req.mode === 'navigate') {
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put('./index.html', copy));
-          return res;
-        })
-        .catch(() => caches.match('./index.html'))
-    );
+    event.respondWith(networkFirst(req, './index.html'));
     return;
   }
 
-  // 정적 자원은 캐시 우선
-  event.respondWith(
-    caches.match(req).then((hit) => {
-      if (hit) return hit;
-      return fetch(req).then((res) => {
-        if (res.ok && res.type === 'basic') {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(req, copy));
-        }
-        return res;
-      });
-    })
-  );
+  event.respondWith(networkFirst(req, null));
 });
+
+async function networkFirst(req, fallbackUrl) {
+  try {
+    const res = await fetch(req);
+    if (res && res.ok && res.type === 'basic') {
+      const copy = res.clone();
+      caches.open(CACHE).then((c) => c.put(req, copy));
+    }
+    return res;
+  } catch (err) {
+    const hit = await caches.match(req);
+    if (hit) return hit;
+    if (fallbackUrl) {
+      const page = await caches.match(fallbackUrl);
+      if (page) return page;
+    }
+    throw err;
+  }
+}
