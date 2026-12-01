@@ -78,17 +78,17 @@ couple-note-app/
 
 ### GitHub Pages
 
+이 저장소는 **`gh-pages` 브랜치**를 배포 소스로 씁니다.
+(저장소 Settings → Pages → Source: `Deploy from a branch` / `gh-pages` / `/ (root)`)
+
 ```bash
-git init
-git add .
-git commit -m "우리 노트"
-git branch -M main
-git remote add origin https://github.com/<사용자>/<저장소>.git
-git push -u origin main
+# 수정한 뒤 배포까지
+git add . && git commit -m "수정 내용"
+git push origin main
+git push origin main:gh-pages     # 배포 브랜치도 같이 갱신
 ```
 
-저장소 **Settings → Pages → Build and deployment** 에서 `Deploy from a branch` → `main` / `/(root)` 선택.
-잠시 뒤 `https://<사용자>.github.io/<저장소>/` 에서 열립니다.
+1~2분 뒤 `https://<사용자>.github.io/<저장소>/` 에 반영됩니다.
 
 ### Vercel / Cloudflare Pages
 
@@ -123,6 +123,14 @@ git push -u origin main
 - 오프라인 모드에서는 기기별로 따로 저장되며, 두 기기 간 동기화는 되지 않습니다.
 - Service Worker 캐시 때문에 새 버전이 바로 안 보이면 새로고침을 한 번 더 해주세요.
 
-## 9. 라이선스
+## 9. 스크린샷
+
+`screenshots/` 폴더에 모바일 화면(390×844) 캡처가 있습니다.
+
+| 장보기 | 할 일 | 달력 | 메모 |
+| --- | --- | --- | --- |
+| ![](screenshots/01-shopping.png) | ![](screenshots/03-todos.png) | ![](screenshots/05-calendar.png) | ![](screenshots/09-notes.png) |
+
+## 10. 라이선스
 
 개인용으로 자유롭게 수정해서 쓰세요. (MIT)

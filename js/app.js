@@ -69,6 +69,7 @@ function render() {
     }
   }
   updateChrome();
+  document.title = `${TAB_LABEL[route]} · 우리 노트`;
 }
 
 function updateChrome() {
