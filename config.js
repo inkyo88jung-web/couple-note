@@ -20,8 +20,8 @@
  */
 export const APP_CONFIG = {
   // Supabase (비워두면 오프라인 데모 모드)
-  supabaseUrl: '',
-  supabaseAnonKey: '',
+  supabaseUrl: 'https://pngaeeomlutyvrixmytv.supabase.co',
+  supabaseAnonKey: 'sb_publishable_hx2pb1Z6_YQmZZZ8ymcwuw_FdZ3r2xZ',
 
   // 방(커플) 코드 — 비워두면 기기에서 자동 생성합니다.
   // 두 폰에서 같은 값을 쓰면 같은 노트를 봅니다.
