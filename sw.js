@@ -1,5 +1,5 @@
 /* 우리 노트 Service Worker — 앱 화면을 캐시해서 오프라인/홈 화면 앱으로 동작 */
-const VERSION = 'v1.1.0';
+const VERSION = 'v1.1.1';
 const CACHE = `couple-note-${VERSION}`;
 
 const APP_SHELL = [
