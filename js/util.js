@@ -173,6 +173,12 @@ export function openSheet({ title = '', body = '', footer = '', onMount, onClose
     footerEl = overlay.querySelector('.sheet-foot');
     if (typeof footer === 'string') footerEl.innerHTML = footer;
     else footerEl.appendChild(footer);
+    // 모바일에서 키보드가 열린 채 저장을 누를 때
+    // 첫 탭이 키보드만 닫으며 클릭이 사라지는 문제를 막습니다.
+    // (버튼에서 포커스를 빼앗지 않아 화면이 밀리지 않고 click 은 그대로 들어옵니다)
+    footerEl.addEventListener('pointerdown', (e) => {
+      if (e.target.closest?.('button')) e.preventDefault();
+    });
   }
 
   let closed = false;

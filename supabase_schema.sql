@@ -88,12 +88,18 @@ create table if not exists public.events (
   end_date    date,
   all_day     boolean not null default true,
   start_time  time,
+  end_time    time,                                  -- 종료 시간 (선택)
+  location    text default '',                       -- 장소 ('' = 없음)
   important   boolean not null default false,
   created_by  text default '',
   created_at  timestamptz not null default now(),
   updated_at  timestamptz not null default now(),
   constraint events_date_order check (end_date is null or end_date >= start_date)
 );
+
+-- 이미 events 테이블을 만들어 둔 프로젝트를 위한 보강 (종료 시간 · 장소)
+alter table public.events add column if not exists end_time time;
+alter table public.events add column if not exists location text default '';
 
 create index if not exists events_room_idx on public.events (room_code, start_date);
 

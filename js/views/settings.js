@@ -4,7 +4,7 @@ import {
 } from '../store.js';
 import { esc, toast, openSheet, confirmSheet, copyText, debounce } from '../util.js';
 
-const VERSION = '1.0.0';
+const VERSION = '1.1.2';
 
 export function openSettings() {
   const cfg = state.config;

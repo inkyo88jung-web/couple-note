@@ -274,7 +274,10 @@ export function openTodoSheet(todo) {
     });
   });
 
+  const saveBtn = footer.querySelector('[data-save]');
+
   async function save() {
+    if (saveBtn.disabled) return;
     const title = body.querySelector('[name="title"]').value.trim();
     if (!title) { toast('할 일을 적어주세요'); return; }
     const payload = {
@@ -284,17 +287,28 @@ export function openTodoSheet(todo) {
       repeat: repeatSel.value,
       memo: body.querySelector('[name="memo"]').value.trim()
     };
-    if (isNew) {
-      await addItem('todos', { ...payload, done: false, done_at: null });
-      toast('할 일을 추가했어요', { icon: '✅' });
-    } else {
-      await updateItem('todos', todo.id, payload);
-      toast('수정했어요');
+    const label = saveBtn.textContent;
+    saveBtn.disabled = true;
+    saveBtn.textContent = '저장 중…';
+    try {
+      if (isNew) {
+        await addItem('todos', { ...payload, done: false, done_at: null });
+        toast('할 일을 추가했어요', { icon: '✅' });
+      } else {
+        await updateItem('todos', todo.id, payload);
+        toast('수정했어요');
+      }
+      sheet.close();
+    } catch (err) {
+      // 실패하면 시트를 닫지 않아 입력한 내용이 남습니다. (이유는 store 쪽 토스트로 안내)
+      console.error('[todo save]', err);
+    } finally {
+      saveBtn.disabled = false;
+      saveBtn.textContent = label;
     }
-    sheet.close();
   }
 
-  footer.querySelector('[data-save]').addEventListener('click', save);
+  saveBtn.addEventListener('click', save);
   footer.querySelector('[data-cancel]')?.addEventListener('click', () => sheet.close());
   footer.querySelector('[data-del]')?.addEventListener('click', async () => {
     sheet.close();

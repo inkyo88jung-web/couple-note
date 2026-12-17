@@ -192,7 +192,7 @@ export async function addItem(table, data) {
   notify();
 
   try {
-    const saved = await state.adapter.insert(table, row);
+    const saved = await insertRow(table, row);
     const i = state.data[table].findIndex((r) => r.id === row.id);
     if (i >= 0) {
       if (saved) state.data[table][i] = saved;
@@ -204,8 +204,20 @@ export async function addItem(table, data) {
   } catch (err) {
     state.data[table] = state.data[table].filter((r) => r.id !== row.id);
     notify();
-    toast('저장하지 못했어요. 연결을 확인해 주세요');
+    toast('저장하지 못했어요. 연결을 확인한 뒤 다시 시도해 주세요');
     throw err;
+  }
+}
+
+/* 모바일에서 순간적으로 끊기는 경우가 있어 서버 저장은 한 번만 더 시도합니다. */
+async function insertRow(table, row) {
+  try {
+    return await state.adapter.insert(table, row);
+  } catch (err) {
+    if (state.mode !== 'supabase') throw err;
+    console.warn('[insert] 재시도', err);
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    return state.adapter.insert(table, row);
   }
 }
 

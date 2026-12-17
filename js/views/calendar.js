@@ -32,9 +32,28 @@ function todosOn(iso) {
     .sort((a, b) => Number(a.done) - Number(b.done) || String(a.created_at).localeCompare(String(b.created_at)));
 }
 
+/* DB의 time 값은 '19:00:00' 형태라 앞 5글자만 씁니다 */
+function hhmm(t) {
+  return String(t || '').slice(0, 5);
+}
+
 function timeLabel(e) {
   if (e.all_day) return '종일';
-  return e.start_time || '';
+  const s = hhmm(e.start_time);
+  const t = hhmm(e.end_time);
+  if (s && t) return `${s}~${t}`;
+  return s || '';
+}
+
+/* 날짜 패널의 시간 칩: 종료 시간이 있으면 두 줄로 */
+function agendaTimeHTML(e) {
+  if (e.all_day) return '종일';
+  const s = hhmm(e.start_time);
+  const t = hhmm(e.end_time);
+  if (!s) return '일정';
+  return t
+    ? `<span>${esc(s)}</span><span class="end">~${esc(t)}</span>`
+    : esc(s);
 }
 
 /* ---------- 렌더 ---------- */
@@ -289,11 +308,12 @@ function dayPanelHTML(iso) {
       ` : `
         ${evs.map((ev) => `
           <div class="agenda-item ${ev.important ? 'important' : ''}" data-act="edit-event" data-id="${esc(ev.id)}" role="button" tabindex="0">
-            <span class="agenda-time">${esc(timeLabel(ev) || '일정')}</span>
+            <span class="agenda-time">${agendaTimeHTML(ev)}</span>
             <div class="agenda-main">
               <div class="agenda-title">${ev.important ? '★ ' : ''}${esc(ev.title)}</div>
               <div class="agenda-meta">
                 ${ev.end_date && ev.end_date !== ev.start_date ? `<span>${fmtMD(ev.start_date)} ~ ${fmtMD(ev.end_date)}</span>` : '<span>일정</span>'}
+                ${ev.location ? `<span class="agenda-loc">📍 ${esc(ev.location)}</span>` : ''}
                 ${ev.memo ? `<span>· ${esc(ev.memo)}</span>` : ''}
                 ${ev.created_by ? `<span>· ${esc(ev.created_by)}</span>` : ''}
               </div>
@@ -347,9 +367,20 @@ export function openEventSheet(event, dateISO) {
       <button class="switch ${event?.all_day === false ? '' : 'on'}" type="button" data-switch="all_day" aria-pressed="true" aria-label="종일 일정"></button>
     </div>
 
-    <div class="field" data-time-field>
-      <label>시간</label>
-      <input class="input" type="time" name="start_time" value="${esc(event?.start_time || '19:00')}" />
+    <div class="form-row" data-time-field>
+      <div class="field">
+        <label>시작 시간</label>
+        <input class="input" type="time" name="start_time" value="${esc(hhmm(event?.start_time) || '19:00')}" />
+      </div>
+      <div class="field">
+        <label>종료 시간 (선택)</label>
+        <input class="input" type="time" name="end_time" value="${esc(hhmm(event?.end_time))}" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label>장소 (선택)</label>
+      <input class="input" name="location" value="${esc(event?.location || '')}" placeholder="예: 초월읍 행정복지센터" />
     </div>
 
     <div class="switch-row">
@@ -391,7 +422,10 @@ export function openEventSheet(event, dateISO) {
     });
   });
 
+  const saveBtn = footer.querySelector('[data-save]');
+
   async function save() {
+    if (saveBtn.disabled) return;
     const title = body.querySelector('[name="title"]').value.trim();
     const startDate = body.querySelector('[name="start_date"]').value;
     const endDate = body.querySelector('[name="end_date"]').value;
@@ -399,29 +433,50 @@ export function openEventSheet(event, dateISO) {
     if (!startDate) { toast('날짜를 선택해 주세요'); return; }
     if (endDate && endDate < startDate) { toast('종료일이 시작일보다 빨라요'); return; }
 
+    const startTime = flags.all_day ? '' : body.querySelector('[name="start_time"]').value;
+    const endTime = flags.all_day ? '' : body.querySelector('[name="end_time"]').value;
+    const sameDay = !endDate || endDate === startDate;
+    if (startTime && endTime && sameDay && endTime < startTime) {
+      toast('종료 시간이 시작 시간보다 빨라요');
+      return;
+    }
+
     const payload = {
       title,
       start_date: startDate,
       end_date: endDate || null,
       all_day: flags.all_day,
-      start_time: flags.all_day ? null : (body.querySelector('[name="start_time"]').value || null),
+      start_time: startTime || null,
+      end_time: endTime || null,
+      location: body.querySelector('[name="location"]').value.trim(),
       important: flags.important,
       memo: body.querySelector('[name="memo"]').value.trim()
     };
 
-    if (isNew) {
-      await addItem('events', payload);
-      toast('일정을 추가했어요', { icon: '📅' });
-      const d = parseISO(startDate);
-      if (d) { cursor = { y: d.getFullYear(), m: d.getMonth() }; selected = startDate; }
-    } else {
-      await updateItem('events', event.id, payload);
-      toast('수정했어요');
+    const label = saveBtn.textContent;
+    saveBtn.disabled = true;
+    saveBtn.textContent = '저장 중…';
+    try {
+      if (isNew) {
+        await addItem('events', payload);
+        toast('일정을 추가했어요', { icon: '📅' });
+        const d = parseISO(startDate);
+        if (d) { cursor = { y: d.getFullYear(), m: d.getMonth() }; selected = startDate; }
+      } else {
+        await updateItem('events', event.id, payload);
+        toast('수정했어요');
+      }
+      sheet.close();
+    } catch (err) {
+      // 실패하면 시트를 닫지 않아 입력한 내용이 남습니다. (이유는 store 쪽 토스트로 안내)
+      console.error('[event save]', err);
+    } finally {
+      saveBtn.disabled = false;
+      saveBtn.textContent = label;
     }
-    sheet.close();
   }
 
-  footer.querySelector('[data-save]').addEventListener('click', save);
+  saveBtn.addEventListener('click', save);
   footer.querySelector('[data-cancel]')?.addEventListener('click', () => sheet.close());
   footer.querySelector('[data-del]')?.addEventListener('click', async () => {
     sheet.close();
